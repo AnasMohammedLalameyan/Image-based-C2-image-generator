@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Bombing: AI C2 Evasion</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+ 
+  <style>
+    /* Custom configuration for Tailwind colors and extended styles */
+    :root {
+      --color-primary: #1E3A8A; /* Dark Blue */
+      --color-secondary: #3B82F6; /* Light Blue */
+      --color-accent: #10B981; /* Green for success/AI */
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      /* Darker, edgier background for the "Cyber" theme */
+      background: linear-gradient(135deg, #020617 0%, #1e293b 100%);
+      min-height: 100vh;
+      color: #E2E8F0;
+    }
+   
+    /* General Card Styling - The "Unreal" Glassmorphism */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.8); /* Dark background with transparency */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 165, 0, 0.2); /* Orange/Warning border for this project theme */
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .glass-card:hover {
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); /* Subtle glowing effect on hover */
+      transform: translateY(-2px);
+    }
+   
+    /* Input/Textarea styling */
+    .glass-input {
+      background: rgba(100, 116, 139, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #E2E8F0;
+      transition: all 0.2s;
+    }
+    .glass-input:focus {
+      outline: none;
+      ring: 2px;
+      ring-color: #FBBF24; /* Amber ring */
+      border-color: #FBBF24;
+    }
+   
+    /* Custom Tabs */
+    .tab-btn {
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      background-color: transparent;
+      border-bottom: 3px solid #FBBF24; /* Amber active line */
+      color: #FBBF24;
+      font-weight: 600;
+    }
+    .tab-btn:not(.active):hover {
+      background-color: rgba(251, 191, 36, 0.1);
+      color: #E2E8F0;
+    }
+    /* Primary Button Style */
+    .btn-primary-cyber {
+      background-color: #FBBF24; /* Amber */
+      color: #1F2937; /* Dark text */
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+      transition: all 0.3s;
+    }
+    .btn-primary-cyber:hover {
+      background-color: #D97706; /* Darker Amber */
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.8);
+      transform: translateY(-1px);
+    }
+    /* AI/Success Button Style (Kept as accent) */
+    .btn-ai-cyber {
+      background-color: var(--color-accent);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      transition: all 0.3s;
+    }
+    .btn-ai-cyber:hover {
+      background-color: #059669;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+      transform: translateY(-1px);
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.1);
+      transition: transform 0.3s;
+    }
+    canvas:hover {
+      transform: scale(1.02);
+    }
+    /* Utility to hide/show elements (used for JS) */
+    .hidden { display: none !important; }
+    /* The 'Alert' replacement */
+    .cyber-alert-info {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 4px solid #FBBF24;
+      color: #FCD34D;
+    }
+    .cyber-alert-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid #EF4444;
+      color: #FECACA;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="text-center mb-12">
+      <h1 class="text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-red-500">
+        Photo Bombing <span class="text-lg font-light text-gray-400">| GenAI Evasion Module</span>
+      </h1>
+      <p class="text-xl mt-2 text-gray-400">Customized GenAI for Concealment and Control (C2) Attacks.</p>
+    </header>
+    <div class="space-y-12">
+      <!-- Tab Navigation -->
+      <nav class="flex flex-wrap justify-center border-b border-gray-700/50">
+        <!-- PROJECT SYNOPSIS TAB -->
+        <button class="tab-btn active px-4 py-3 text-xs sm:text-sm md:text-base text-gray-400 focus:outline-none"
+                data-target="synopsis" id="synopsis-tab">
+          <i class="fas fa-file-alt mr-2"></i>Project Synopsis
+        </button>
+        <!-- ENCODE TABS -->
+        <button class="tab-btn px-4 py-3 text-xs sm:text-sm md:text-base text-gray-400 focus:outline-none"
+                data-target="encode" id="encode-tab">
+          <i class="fas fa-lock mr-2"></i>Encode Message
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs sm:text-sm md:text-base text-gray-400 focus:outline-none"
+                data-target="genai-encode" id="genai-encode-tab">
+          <i class="fas fa-robot mr-2"></i>AI Generate & Encode
+        </button>
+      </nav>
+      <!-- Tab Content -->
+      <div id="tabContent">
+       
+        <!-- PROJECT SYNOPSIS TAB CONTENT -->
+        <div id="synopsis" class="tab-pane">
+          <div class="glass-card p-8 rounded-xl space-y-8">
+            <h2 class="text-3xl font-bold mb-4 text-amber-300 border-b border-gray-700 pb-2">Project: Photo Bombing (GenAI C2 Evasion)</h2>
+           
+            <!-- Abstract -->
+            <section>
+              <h3 class="text-2xl font-semibold mb-3 text-gray-200 flex items-center"><i class="fas fa-microchip mr-3 text-amber-400"></i>Abstract</h3>
+              <p class="text-gray-400 leading-relaxed">This framework uses AI to create an image-based Command and Control (C2) channel. Unlike outdated steganography, which uses hardcoded, detectable parsers, this method employs <strong>trained machine learning models</strong> for both encoding and decoding malicious commands or session keys within seemingly legitimate images. The primary advantage is replacing static decoding logic with model weights, which significantly hinders signature-based and code analysis detection, enabling highly evasive C2 attacks. Evaluation on the Microsoft COCO dataset demonstrated 100% command retrieval accuracy when models were trained per-image/command pair.</p>
+            </section>
+           
+            <!-- Problem Statement & Objectives -->
+            <div class="grid md:grid-cols-2 gap-8">
+              <section>
+                <h3 class="text-2xl font-semibold mb-3 text-gray-200 flex items-center"><i class="fas fa-exclamation-triangle mr-3 text-red-500"></i>Problem Statement</h3>
+                <p class="text-400 leading-relaxed">Traditional image-based C2 methods leave detectable endpoint traces due to deterministic, hardcoded steganographic decoding rules. The challenge is to develop a reliable, stealthy, and undetectable method for embedding and retrieving arbitrary C2 commands within images <strong>without relying on hardcoded decoding logic</strong>, while maintaining zero-bit error extraction accuracy for operational use.</p>
+              </section>
+              <section>
+                <h3 class="text-2xl font-semibold mb-3 text-gray-200 flex items-center"><i class="fas fa-bullseye mr-3 text-green-400"></i>Objectives</h3>
+                <ul class="list-disc list-inside text-gray-400 space-y-2 ml-4">
+                  <li>Replace hardcoded parsers with ML models to avoid static code detection.</li>
+                  <li>Embed commands into realistic, visually indistinguishable images.</li>
+                  <li>Enable reliable decoding of commands with zero tolerance for extraction errors.</li>
+                  <li>Demonstrate practicality through implementation and testing on large image datasets.</li>
+                </ul>
+              </section>
+            </div>
+           
+            <!-- Proposed System & Drawbacks -->
+            <section>
+              <h3 class="text-2xl font-semibold mb-3 text-gray-200 flex items-center"><i class="fas fa-project-diagram mr-3 text-blue-400"></i>Proposed System & Methodology</h3>
+              <p class="text-gray-400 leading-relaxed mb-4">The proposed system integrates an <strong>ImageGen Component</strong> into the C2 framework, utilizing a joint encoder-decoder-discriminator architecture. [Image of a Generative Adversarial Network encoder-decoder-discriminator architecture] The C2 server generates encoded images and corresponding decoder models for each target, publishing the models to public repositories (like GitHub). The C2 stager downloads the specific decoder model from the public repository, extracts session keys or commands from the received image, executes them, and returns encrypted results. This model-based extraction replaces traditional hardcoded logic.</p>
+             
+              <h4 class="text-xl font-semibold mt-4 mb-2 text-red-400">Key Drawbacks</h4>
+              <ul class="list-disc list-inside text-gray-400 space-y-1 ml-4 text-sm">
+                  <li><strong>Per-image Training Overhead:</strong> High accuracy requires training a separate model for each image-command pair.</li>
+                  <li><strong>Inefficiency in Generalization:</strong> Training a single universal model for all images and commands was ineffective.</li>
+                  <li><strong>Operational Constraints:</strong> Requires storage and distribution of numerous models.</li>
+                  <li><strong>Dependency on Model Retrieval:</strong> The stager must download decoder models from external repositories, which could be monitored.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+       
+        <!-- ENCODE TAB CONTENT -->
+        <div id="encode" class="tab-pane hidden">
+          <div class="glass-card p-6 rounded-xl">
+            <h2 class="text-3xl font-bold mb-4 text-amber-300">Data Concealment Module</h2>
+            <div class="cyber-alert-info p-4 rounded-lg mb-6 text-sm">
+              <i class="fas fa-info-circle mr-2"></i>
+              Select a carrier image, input your payload, and initiate the classic steganography embedding process. Processing is client-side.
+            </div>
+           
+            <div class="space-y-5">
+              <div>
+                <label for="baseFile" class="block mb-2 text-sm font-medium text-gray-300">
+                  Carrier Image File (Accepts: JPG/PNG)
+                </label>
+                <input class="glass-input block w-full text-sm rounded-lg cursor-pointer p-2.5"
+                       type="file" id="baseFile" name="baseFile" accept="image/*"
+                       onchange="previewEncodeImage()">
+              </div>
+              <div>
+                <label for="message" class="block mb-2 text-sm font-medium text-gray-300">
+                  Secret Payload (Message to hide)
+                </label>
+                <textarea class="glass-input w-full text-sm rounded-lg p-3 resize-none"
+                          id="message" rows="4"
+                          placeholder="Examples of C2 commands:
+- shell_exec(base64_decode('Y21kIC9jIGluZm8='))
+- set_sleeptime(300)
+- upload_fil[](http://.../next_stage.exe)"></textarea>
+              </div>
+              <div class="text-right pt-3">
+                <button class="btn-primary-cyber text-white font-semibold py-3 px-8 rounded-full"
+                        onclick="encodeMessage()">
+                  <i class="fas fa-key mr-2"></i>INITIATE ENCODE
+                </button>
+              </div>
+            </div>
+          </div>
+         
+          <div id="encode-error" class="cyber-alert-danger p-4 rounded-lg mt-6 hidden"></div>
+           
+          <!-- Encoding Results Section (hidden by default) -->
+          <div id="encode-results" class="mt-8 hidden">
+            <h3 class="text-2xl font-semibold mb-4 text-cyan-300">Encoding Diagnostics</h3>
+           
+            <div class="glass-card p-4 rounded-xl mb-6">
+              <h4 class="text-xl font-medium mb-2 text-gray-200"><i class="fas fa-code mr-2"></i>Binary Signal</h4>
+              <textarea class="glass-input w-full text-sm rounded-lg p-3 resize-none"
+                        id="binary-output" rows="3" style="word-wrap:break-word;" readonly></textarea>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+             
+              <!-- Original Image -->
+              <div id="original-image-card" class="glass-card p-4 rounded-xl text-center">
+                <h4 class="text-xl font-medium mb-3 text-gray-200">Carrier Image</h4>
+                <canvas id="original-canvas" class="w-full h-auto"></canvas>
+              </div>
+             
+              <!-- Normalized Image -->
+              <div id="nulled-image-card" class="glass-card p-4 rounded-xl text-center">
+                <h4 class="text-xl font-medium mb-3 text-gray-200">Normalized Spectrum</h4>
+                <canvas id="nulled-canvas" class="w-full h-auto"></canvas>
+              </div>
+             
+              <!-- Encoded Image -->
+              <div id="encoded-image-card" class="glass-card p-4 rounded-xl text-center">
+                <h4 class="text-xl font-medium mb-3 text-amber-400">Encrypted Artifact</h4>
+                <canvas id="encoded-canvas" class="w-full h-auto"></canvas>
+                <p class="text-xs mt-3 text-gray-500">Right-click to download high-fidelity PNG output.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- GENAI ENCODE TAB CONTENT -->
+        <div id="genai-encode" class="tab-pane hidden">
+          <div class="glass-card p-6 rounded-xl">
+            <h2 class="text-3xl font-bold mb-4 text-accent">AI Generation & Embedding</h2>
+            <div class="cyber-alert-info p-4 rounded-lg mb-6 text-sm">
+              <i class="fas fa-info-circle mr-2"></i>
+              Leverage the Imagen-4.0 model (simulated) to create a unique carrier image, then instantly embed your secret message.
+            </div>
+           
+            <div class="space-y-5">
+              <div>
+                <label for="promptInput" class="block mb-2 text-sm font-medium text-gray-300">
+                  AI Image Generation Prompt
+                </label>
+                <textarea class="glass-input w-full text-sm rounded-lg p-3 resize-none"
+                          id="promptInput" rows="2" placeholder="Describe the scene or object for the carrier image (e.g., 'A bioluminescent forest at night, 4k, hyper-detailed')."></textarea>
+              </div>
+              <div>
+                <label for="secretMessage" class="block mb-2 text-sm font-medium text-gray-300">
+                  Secret Message to Embed
+                </label>
+                <textarea class="glass-input w-full text-sm rounded-lg p-3 resize-none"
+                          id="secretMessage" rows="3"
+                          placeholder="Examples:
+- get_system_info
+- exec_powershell(get-process)
+- self_destruct(key:a3f4)"></textarea>
+              </div>
+              <div class="text-right pt-3">
+                <button class="btn-ai-cyber text-white font-semibold py-3 px-8 rounded-full"
+                        onclick="startAIGenerationAndEncode(event)">
+                  <i class="fas fa-magic mr-2"></i>GENERATE & SECURE
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- AI Generation Results Section (hidden by default) -->
+          <div id="genai-results" class="mt-8 hidden">
+            <h3 class="text-2xl font-semibold mb-4 text-accent">AI Artifact Output</h3>
+           
+            <div class="grid md:grid-cols-2 gap-6">
+             
+              <!-- Generated Image -->
+              <div class="glass-card p-4 rounded-xl text-center">
+                <h4 class="text-xl font-medium mb-3 text-gray-200">Generated Carrier</h4>
+                <canvas id="generatedCanvas" class="w-full h-auto"></canvas>
+              </div>
+             
+              <!-- Encoded Image -->
+              <div class="glass-card p-4 rounded-xl text-center">
+                <h4 class="text-xl font-medium mb-3 text-amber-400">Encrypted AI Artifact</h4>
+                <canvas id="aiEncodedCanvas" class="w-full h-auto"></canvas>
+                <div class="mt-3">
+                  <button class="btn-primary-cyber text-white text-sm font-medium py-2 px-4 rounded-full"
+                          onclick="downloadImage('aiEncodedCanvas', 'ai-secured-artifact')">
+                    <i class="fas fa-download mr-1"></i> Download Secure Image
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="encode-error-ai" class="cyber-alert-danger p-4 rounded-lg mt-6 hidden"></div>
+        </div>
+   
+  </div>
+  <!-- Modal (About/Alert Replacement) -->
+  <div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="glass-card rounded-xl w-full max-w-md p-6">
+        <div class="flex justify-between items-center border-b border-gray-700/50 pb-3 mb-4">
+          <h5 class="text-xl font-bold text-amber-400">About Photo Bombing</h5>
+          <button type="button" class="text-gray-400 hover:text-white" onclick="toggleModal('aboutModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="text-gray-400">
+          <p>This module demonstrates the principles of GenAI-based steganography to create undetectable C2 channels.</p>
+          <p class="mt-2">Processing is simulated client-side. The true strength lies in the model-based decoder, eliminating static detection risks.</p>
+          <p class="mt-4 text-sm mb-0">Project v1.0.0 | C2 Evasion Module</p>
+        </div>
+        <div class="text-right mt-6">
+          <button type="button" class="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-full text-sm" onclick="toggleModal('aboutModal')">
+            Close Panel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
